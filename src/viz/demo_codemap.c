@@ -23,6 +23,7 @@ static const MapRow ROWS[] = {
     { "#Algorithms", NULL, NULL },
     { "10 sorting algorithms", "src/algo/sort.c",       "sort_bubble ... sort_radix, SORT_ALGOS table" },
     { "Selection (k-th, top-k)", "src/algo/select.c",   "select_range, partition3, mom_pivot, select_topk_heap" },
+    { "Weighted median",      "src/algo/weighted_median.c", "wmedian_select (weigh each side), wmedian_sort_scan" },
     { "Searching",            "src/algo/search.c",      "search_linear, search_binary, search_interpolation" },
     { "Graph algorithms",     "src/algo/graph.c",       "graph_bfs, graph_dfs, graph_dijkstra, graph_topo_sort, graph_kruskal" },
     { "Grid pathfinding",     "src/algo/grid_path.c",   "bfs, dfs, best_first (Dijkstra/A*/Greedy), grid_make_maze" },

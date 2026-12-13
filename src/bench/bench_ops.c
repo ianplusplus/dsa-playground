@@ -15,6 +15,7 @@
 #include "bench/bench.h"
 #include "algo/select.h"
 #include "algo/sort.h"
+#include "algo/weighted_median.h"
 #include "common/timer.h"
 #include "common/util.h"
 #include "ds/avl.h"
@@ -678,6 +679,35 @@ static double select_run(const BenchInput *in, int arg)
 }
 
 /* ===================================================================== */
+/* 12. WEIGHTED MEDIAN                                                    */
+/* ===================================================================== */
+
+enum { WM_SORT = -1 };     /* otherwise arg is a WMedianPivot */
+
+static double wmedian_run(const BenchInput *in, int arg)
+{
+    size_t n = in->n;
+    WeightedItem *items = xmalloc(n * sizeof *items), *check = xmalloc(n * sizeof *check);
+    for (size_t i = 0; i < n; i++) {                 /* weight 1..10, derived from the key */
+        items[i].value = in->keys[i];
+        items[i].weight = 1 + (int)(((unsigned)in->keys[i] * 2654435761u) >> 28) % 10;
+    }
+    memcpy(check, items, n * sizeof *items);
+
+    double t0 = timer_now();
+    int answer = arg == WM_SORT ? wmedian_sort_scan(items, n)
+                                : wmedian_select(items, n, (WMedianPivot)arg, NULL, NULL);
+    double elapsed = timer_now() - t0;
+
+    if (answer != wmedian_select(check, n, WM_PIVOT_MEDIAN_OF_MEDIANS, NULL, NULL))
+        fprintf(stderr, "BUG: weighted median variant %d returned a wrong answer\n", arg);
+    g_bench_sink += answer;
+    free(items);
+    free(check);
+    return elapsed;
+}
+
+/* ===================================================================== */
 /* The catalogue                                                          */
 /* ===================================================================== */
 
@@ -785,6 +815,15 @@ const Operation BENCH_OPS[] = {
         { "Quickselect (median-of-3)", select_run, SEL_QUICK_MEDIAN3 + SEL_TOP10, "O(n) avg" },
         { "Median of medians",         select_run, SEL_MOM + SEL_TOP10,           "O(n) worst" },
         { "Heap top-k (k = 10)",       select_run, SEL_HEAP + SEL_TOP10,          "O(n log 10)" },
+        { NULL, NULL, 0, NULL } } },
+    { "Weighted median",
+      "time finding the weighted median of n (value, weight) pairs, weights 1..10; copying is not timed",
+      1, {
+        { "Sort, then scan",           wmedian_run, WM_SORT,                   "O(n log n)" },
+        { "Weighted qselect (naive)",  wmedian_run, WM_PIVOT_LAST,             "O(n) avg*" },
+        { "Weighted qselect (med-3)",  wmedian_run, WM_PIVOT_MEDIAN3,          "O(n) avg*" },
+        { "Weighted qselect (random)", wmedian_run, WM_PIVOT_RANDOM,           "O(n) expected" },
+        { "Weighted median of medians",wmedian_run, WM_PIVOT_MEDIAN_OF_MEDIANS,"O(n) worst" },
         { NULL, NULL, 0, NULL } } },
 };
 

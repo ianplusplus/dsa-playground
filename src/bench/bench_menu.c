@@ -11,7 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { OP_LOOKUP, OP_INSERT, OP_FRONT, OP_QUEUE, OP_ITERATE, OP_INDEX, OP_PQ, OP_SORT, OP_PREFIX, OP_UF, OP_MEDIAN, OP_TOP10 };
+enum { OP_LOOKUP, OP_INSERT, OP_FRONT, OP_QUEUE, OP_ITERATE, OP_INDEX, OP_PQ, OP_SORT, OP_PREFIX, OP_UF, OP_MEDIAN, OP_TOP10, OP_WMEDIAN };
 
 typedef struct {
     const char *id;
@@ -113,6 +113,20 @@ static const Preset PRESETS[] = {
       "front to back, so it works on streams (logs, sensor feeds) you cannot sort or even store. "
       "Quickselect is O(n) too but has to rearrange the whole array; sorting everything to get 10 "
       "items does about 70x more work than necessary." },
+    { "wmedian", "Weighted median: weighted quickselect vs sorting", OP_WMEDIAN, PAT_RANDOM, NULL,
+      "The same story as the plain median: weighted quickselect is 10-15x faster than sorting, "
+      "because after each partition it follows only the side that contains the halfway WEIGHT. "
+      "That is the only change from ordinary quickselect: each side is measured by the sum of its "
+      "weights instead of its count. Median of medians is a few times slower than quickselect on "
+      "random data, but it can never degrade. Try the sorted-data lesson next." },
+    { "wmedian-sorted", "Weighted median of sorted data", OP_WMEDIAN, PAT_SORTED, NULL,
+      "Sorted input breaks the naive last-item pivot: O(n^2), minutes at n = 1M. It also shows "
+      "that median-of-3 is only a heuristic. The 3-way partition reshuffles the larger half into "
+      "a pattern where median-of-3 keeps choosing poor pivots, so its time jumps around wildly "
+      "(lucky at 100K, far slower at 1M); the growth column for it is meaningless. A RANDOM pivot "
+      "cannot be fooled by any input order (expected O(n)), and median of medians guarantees "
+      "O(n). For inputs you do not control, randomize the pivot or keep a guaranteed fallback: "
+      "that is exactly what production introselect does." },
 };
 
 #define PRESET_COUNT ((int)(sizeof PRESETS / sizeof PRESETS[0]))

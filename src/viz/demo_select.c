@@ -22,6 +22,7 @@ static const OpCost OPS[] = {
     { "median of medians",           "O(n) worst case, larger constant" },
     { "top-k with a size-k heap",    "O(n log k) time, O(k) memory, one pass" },
     { "counting select",             "O(n + range), integers only" },
+    { "weighted median",             "same costs; partition by value, measure sides by weight" },
 };
 
 static const InfoCard CARD = {
@@ -30,7 +31,9 @@ static const InfoCard CARD = {
     "like quicksort, then continues into ONLY the side that contains position k, so the work "
     "shrinks geometrically: n + n/2 + n/4 + ... = about 2n. Median of medians picks a pivot "
     "that is guaranteed to discard at least ~30% each round, giving O(n) even in the worst case. "
-    "A size-k heap finds the k smallest in a single streaming pass.",
+    "A size-k heap finds the k smallest in a single streaming pass. The weighted median "
+    "(each value has a weight) uses the same partitioning, but measures each side by its total "
+    "weight instead of its count.",
     OPS, sizeof OPS / sizeof OPS[0],
     "Medians and percentiles (latency p50/p99), 'top 10' lists, finding outliers, splitting data "
     "around a value (k-d trees, nearest neighbours). Use a heap when k is small or data streams in.",
@@ -301,6 +304,10 @@ void demo_selection(void)
         "Quickselect (median-of-3 pivot)",
         "Median of medians (guaranteed O(n))",
         "Top-k with a heap (streaming)",
+        "#Weighted median (every value carries a weight)",
+        "Watch weighted quickselect balance the weight (animated)",
+        "Same, median-of-medians pivot",
+        "Where should the shop go? (weighted median vs median vs mean)",
         "#Compare",
         "Count the work to find the median (all algorithms, same input)",
         "#",
@@ -311,7 +318,7 @@ void demo_selection(void)
         char subtitle[128];
         snprintf(subtitle, sizeof subtitle, "Code: src/algo/select.c   Animation: %d ms per step",
                  g_anim_delay_ms);
-        int c = ui_menu("Selection: k-th smallest, median, top-k", subtitle, items,
+        int c = ui_menu("Selection: k-th smallest, median, top-k, weighted median", subtitle, items,
                         sizeof items / sizeof items[0]);
         if (c < 0) return;
         switch (c) {
@@ -319,8 +326,11 @@ void demo_selection(void)
         case 1: { Pattern p = ask_pattern(); animate("Quickselect (median-of-3)", select_quick_median3, p, ask_k()); break; }
         case 2: { Pattern p = ask_pattern(); animate("Median of medians", select_median_of_medians, p, ask_k()); break; }
         case 3: topk_demo(); break;
-        case 4: race(ask_pattern()); break;
-        case 5: demo_show_card(&CARD); break;
+        case 4: demo_wmedian_animate(1, 0); break;
+        case 5: demo_wmedian_animate(2, 0); break;
+        case 6: demo_wmedian_town(); break;
+        case 7: race(ask_pattern()); break;
+        case 8: demo_show_card(&CARD); break;
         default: ask_anim_speed(); break;
         }
     }

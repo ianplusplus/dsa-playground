@@ -57,7 +57,7 @@ int main(int argc, char **argv)
         "Union-find (disjoint sets)",
         "#Algorithms  (animated)",
         "Sorting: 10 algorithms",
-        "Selection: quickselect, median of medians, top-k heap",
+        "Selection: quickselect, median of medians, top-k, weighted median",
         "Searching: linear vs binary vs interpolation",
         "Graphs: BFS, DFS, Dijkstra, MST, topological sort",
         "Grid pathfinding: BFS vs DFS vs Dijkstra vs A*",

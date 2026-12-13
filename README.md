@@ -46,6 +46,7 @@ A terminal at least 100 columns wide gives the best results.
 | Sorted array | `src/ds/sorted_array.c` | used in the benchmarks |
 | 10 sorting algorithms | `src/algo/sort.c` | animated bars and exact compare/write counts |
 | Selection (k-th smallest) | `src/algo/select.c` | quickselect (naive and median-of-3 pivots), median of medians, top-k with a heap, counting select; discarded halves turn gray |
+| Weighted median | `src/algo/weighted_median.c` | weighted quickselect (last / median-of-3 / random / median-of-medians pivots) shown as a weight "balance line"; a shop-placement view comparing weighted median, plain median and mean |
 | Searching | `src/algo/search.c` | lo/mid/hi windows; interpolation on uniform vs skewed data |
 | Graphs | `src/algo/graph.c` | BFS, DFS, Dijkstra, Kruskal MST, topological sort, cycle detection |
 | Grid pathfinding | `src/algo/grid_path.c` | animated BFS / DFS / Dijkstra / A* / Greedy, plus maze generation |
@@ -81,6 +82,7 @@ The files in `ds/` and `algo/` contain no drawing or timing code. Each one start
 - Finding the median: quickselect vs median of medians vs sorting vs a heap vs counting
 - The median of sorted data: the naive pivot makes quickselect O(n²); median-of-3 makes it instant
 - The 10 smallest of n: a size-k heap beats quickselect and sorting, and also works on streams
+- Weighted median on random and on sorted data: why production code randomizes the pivot
 
 **Custom matchups** (menu item 17). Pick an operation, toggle contenders, choose the input shape (random, sorted, reversed, nearly sorted, few unique), and choose the sizes (quick, full, doubling, or your own list).
 

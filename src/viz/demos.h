@@ -18,6 +18,8 @@ void demo_trie(void);
 void demo_union_find(void);
 void demo_sorting(void);
 void demo_selection(void);
+void demo_wmedian_animate(int pivot_rule, int sorted_input);  /* demo_wmedian.c */
+void demo_wmedian_town(void);
 void demo_searching(void);
 void demo_graphs(void);
 void demo_pathfinding(void);
