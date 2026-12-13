@@ -11,7 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { OP_LOOKUP, OP_INSERT, OP_FRONT, OP_QUEUE, OP_ITERATE, OP_INDEX, OP_PQ, OP_SORT, OP_PREFIX, OP_UF };
+enum { OP_LOOKUP, OP_INSERT, OP_FRONT, OP_QUEUE, OP_ITERATE, OP_INDEX, OP_PQ, OP_SORT, OP_PREFIX, OP_UF, OP_MEDIAN, OP_TOP10 };
 
 typedef struct {
     const char *id;
@@ -90,6 +90,29 @@ static const Preset PRESETS[] = {
       "keeps trees O(log n) tall; path compression flattens paths as it goes. Together they are "
       "effectively O(1) per operation, which is why Kruskal's algorithm and connectivity checks "
       "are so fast." },
+    { "median", "Finding the median: selection vs sorting", OP_MEDIAN, PAT_RANDOM, NULL,
+      "Quickselect finds the median roughly 10x faster than sorting: after each partition it "
+      "follows only the side that holds the answer, so the work is n + n/2 + n/4 + ... = about 2n. "
+      "Median of medians is O(n) even in the worst case, but its bookkeeping (groups of 5, a "
+      "recursive select for the pivot) makes it about 3x slower on ordinary data. That is why "
+      "standard libraries (e.g. C++ std::nth_element) use quickselect with a fallback that only "
+      "kicks in when progress stalls. Counting select keeps up here only because the value range "
+      "is small. A heap with k = n/2 is the wrong tool: it keeps half the data in a heap; its "
+      "strength is small k (see the top-10 lesson)." },
+    { "median-sorted", "Median of already-sorted data: the pivot trap", OP_MEDIAN, PAT_SORTED,
+      "Sort, then index|Quickselect (naive)|Quickselect (median-of-3)|Median of medians|Heap top-k (k = n/2)",
+      "Naive quickselect uses the last element as pivot. On sorted data that is the maximum, so "
+      "each round discards a single element: O(n^2), minutes at n = 1M. Median-of-three does the "
+      "opposite: on sorted data the middle element IS the median, so it is done after one "
+      "partition. Median of medians ignores input order entirely and stays linear. The trade-off: "
+      "quickselect is usually fastest; median of medians is never terrible." },
+    { "top10", "The 10 smallest of n: heap vs quickselect vs sorting", OP_TOP10, PAT_RANDOM, NULL,
+      "For small k the heap wins. Once it holds 10 values, almost every new element is larger than "
+      "the heap's maximum and is rejected with a single comparison, so the work is barely more than "
+      "one pass over the data. It also keeps only k values in memory and reads the input once, "
+      "front to back, so it works on streams (logs, sensor feeds) you cannot sort or even store. "
+      "Quickselect is O(n) too but has to rearrange the whole array; sorting everything to get 10 "
+      "items does about 70x more work than necessary." },
 };
 
 #define PRESET_COUNT ((int)(sizeof PRESETS / sizeof PRESETS[0]))

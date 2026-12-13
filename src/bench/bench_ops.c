@@ -13,6 +13,7 @@
  * line to the BENCH_OPS table at the bottom.
  */
 #include "bench/bench.h"
+#include "algo/select.h"
 #include "algo/sort.h"
 #include "common/timer.h"
 #include "common/util.h"
@@ -640,6 +641,43 @@ static double uf_run(const BenchInput *in, int arg)
 }
 
 /* ===================================================================== */
+/* 11. SELECTION: k-th smallest (median, or the 10 smallest)              */
+/* ===================================================================== */
+
+enum { SEL_SORT, SEL_QUICK_NAIVE, SEL_QUICK_MEDIAN3, SEL_MOM, SEL_HEAP, SEL_COUNTING };
+#define SEL_TOP10 16          /* add to arg: find the 10 smallest instead of the median */
+
+static double select_run(const BenchInput *in, int arg)
+{
+    int algo = arg & 15;
+    size_t n = in->n;
+    size_t k = (arg & SEL_TOP10) ? (n < 10 ? n - 1 : 9) : n / 2;
+    int *a = xmalloc(n * sizeof *a);
+    int *out = algo == SEL_HEAP ? xmalloc((k + 1) * sizeof *out) : NULL;
+    memcpy(a, in->keys, n * sizeof *a);
+    int answer = 0;
+
+    double t0 = timer_now();
+    switch (algo) {
+    case SEL_SORT:          qsort(a, n, sizeof *a, cmp_int); answer = a[k];        break;
+    case SEL_QUICK_NAIVE:   answer = select_quick_naive(a, n, k, NULL);            break;
+    case SEL_QUICK_MEDIAN3: answer = select_quick_median3(a, n, k, NULL);          break;
+    case SEL_MOM:           answer = select_median_of_medians(a, n, k, NULL);      break;
+    case SEL_HEAP:          select_topk_heap(a, n, k + 1, out, NULL, NULL);
+                            answer = out[k];                                       break;
+    case SEL_COUNTING:      answer = select_counting(a, n, k);                     break;
+    }
+    double elapsed = timer_now() - t0;
+
+    if (answer != select_counting(in->keys, n, k))          /* sanity check, not timed */
+        fprintf(stderr, "BUG: selection algorithm %d returned a wrong answer\n", algo);
+    g_bench_sink += answer;
+    free(a);
+    free(out);
+    return elapsed;
+}
+
+/* ===================================================================== */
 /* The catalogue                                                          */
 /* ===================================================================== */
 
@@ -729,6 +767,24 @@ const Operation BENCH_OPS[] = {
         { "Union by rank",         uf_run,              1, "O(log n)" },
         { "Path compression",      uf_run,              2, "O(log n) am." },
         { "Rank + compression",    uf_run,              3, "O(alpha(n))" },
+        { NULL, NULL, 0, NULL } } },
+    { "Find the median (k-th smallest)",
+      "time finding the median (k = n/2) of n integers; copying the input is not timed",
+      1, {
+        { "Sort, then index",          select_run, SEL_SORT,          "O(n log n)" },
+        { "Quickselect (naive)",       select_run, SEL_QUICK_NAIVE,   "O(n) avg*" },
+        { "Quickselect (median-of-3)", select_run, SEL_QUICK_MEDIAN3, "O(n) avg*" },
+        { "Median of medians",         select_run, SEL_MOM,           "O(n) worst" },
+        { "Heap top-k (k = n/2)",      select_run, SEL_HEAP,          "O(n log k)" },
+        { "Counting select",           select_run, SEL_COUNTING,      "O(n + range)" },
+        { NULL, NULL, 0, NULL } } },
+    { "Find the 10 smallest",
+      "time finding the 10 smallest of n integers; copying the input is not timed",
+      1, {
+        { "Sort, then take 10",        select_run, SEL_SORT + SEL_TOP10,          "O(n log n)" },
+        { "Quickselect (median-of-3)", select_run, SEL_QUICK_MEDIAN3 + SEL_TOP10, "O(n) avg" },
+        { "Median of medians",         select_run, SEL_MOM + SEL_TOP10,           "O(n) worst" },
+        { "Heap top-k (k = 10)",       select_run, SEL_HEAP + SEL_TOP10,          "O(n log 10)" },
         { NULL, NULL, 0, NULL } } },
 };
 

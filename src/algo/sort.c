@@ -2,7 +2,8 @@
  * sort.c - Ten sorting algorithms, from naive to clever
  *
  * HOW TO READ THIS FILE
- *   Every algorithm reads and writes the array through four tiny helpers:
+ *   Every algorithm reads and writes the array through tiny helpers
+ *   (defined in instrument.h, shared with select.c):
  *
  *     lt(c, x, y, i, j)   is x < y ?        (x came from a[i], y from a[j])
  *     swap_at(c, a, i, j) swap a[i] and a[j]
@@ -25,45 +26,10 @@
  *                 beating the n log n bound that limits comparison sorts.
  */
 #include "algo/sort.h"
+#include "algo/instrument.h"
 #include "common/util.h"
 
 #include <string.h>
-
-/* ------------------------------------------------------------------ */
-/* Instrumentation helpers                                            */
-/* ------------------------------------------------------------------ */
-
-static inline int lt(SortCtx *c, int x, int y, size_t i, size_t j)
-{
-    if (c) {
-        c->compares++;
-        if (c->on_event) c->on_event(c, SORT_EV_COMPARE, i, j);
-    }
-    return x < y;
-}
-
-static inline void swap_at(SortCtx *c, int *a, size_t i, size_t j)
-{
-    int t = a[i]; a[i] = a[j]; a[j] = t;
-    if (c) {
-        c->writes += 2;
-        if (c->on_event) c->on_event(c, SORT_EV_SWAP, i, j);
-    }
-}
-
-static inline void put(SortCtx *c, int *a, size_t i, int v)
-{
-    a[i] = v;
-    if (c) {
-        c->writes++;
-        if (c->on_event) c->on_event(c, SORT_EV_WRITE, i, i);
-    }
-}
-
-static inline void mark_final(SortCtx *c, size_t i)
-{
-    if (c && c->on_event) c->on_event(c, SORT_EV_FINAL, i, i);
-}
 
 /* ------------------------------------------------------------------ */
 /* Bubble sort: repeatedly swap adjacent out-of-order pairs.           */

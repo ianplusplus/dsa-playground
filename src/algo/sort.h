@@ -8,7 +8,8 @@ typedef enum {
     SORT_EV_COMPARE,   /* about to compare positions i and j            */
     SORT_EV_SWAP,      /* positions i and j were just swapped           */
     SORT_EV_WRITE,     /* position i was just overwritten               */
-    SORT_EV_FINAL      /* position i now holds its final sorted value   */
+    SORT_EV_FINAL,     /* position i now holds its final sorted value   */
+    SORT_EV_RANGE      /* only positions i..j are still in play (select) */
 } SortEvent;
 
 /*

@@ -45,6 +45,7 @@ A terminal at least 100 columns wide gives the best results.
 | Union-find | `src/ds/union_find.c` | parent array and forest, toggling rank and path compression |
 | Sorted array | `src/ds/sorted_array.c` | used in the benchmarks |
 | 10 sorting algorithms | `src/algo/sort.c` | animated bars and exact compare/write counts |
+| Selection (k-th smallest) | `src/algo/select.c` | quickselect (naive and median-of-3 pivots), median of medians, top-k with a heap, counting select; discarded halves turn gray |
 | Searching | `src/algo/search.c` | lo/mid/hi windows; interpolation on uniform vs skewed data |
 | Graphs | `src/algo/graph.c` | BFS, DFS, Dijkstra, Kruskal MST, topological sort, cycle detection |
 | Grid pathfinding | `src/algo/grid_path.c` | animated BFS / DFS / Dijkstra / A* / Greedy, plus maze generation |
@@ -63,11 +64,11 @@ src/
 
 The files in `ds/` and `algo/` contain no drawing or timing code. Each one starts with a comment block: the idea, an ASCII diagram, a cost table, and when to use it.
 
-The demos watch the algorithms through optional **hooks**: `SortCtx.on_event`, `MinHeap.on_swap`, `AvlTree.on_rotate`, `GraphHook`, and `PathStepFn`. These are `NULL` in normal use, so the core code reads like a normal implementation.
+`src/algo/instrument.h` holds the tiny counting helpers (`lt`, `swap_at`, `put`) shared by the sorting and selection code. The demos watch the algorithms through optional **hooks**: `SortCtx.on_event`, `MinHeap.on_swap`, `AvlTree.on_rotate`, `GraphHook`, and `PathStepFn`. These are `NULL` in normal use, so the core code reads like a normal implementation.
 
 ## Benchmarks
 
-**Preset lessons** (menu item 15). Each one is a matchup designed to teach something:
+**Preset lessons** (menu item 16). Each one is a matchup designed to teach something:
 
 - Finding a key: hash table vs AVL vs BST vs sorted array vs linear scan
 - Sorted inserts: an unbalanced BST collapses to O(n²) while AVL stays at O(log n)
@@ -77,8 +78,11 @@ The demos watch the algorithms through optional **hooks**: `SortCtx.on_event`, `
 - Sorting random, already-sorted, and few-unique data (naive quicksort hits its worst case)
 - Autocomplete: trie vs binary search vs linear scan
 - Union-find with and without rank and path compression
+- Finding the median: quickselect vs median of medians vs sorting vs a heap vs counting
+- The median of sorted data: the naive pivot makes quickselect O(n²); median-of-3 makes it instant
+- The 10 smallest of n: a size-k heap beats quickselect and sorting, and also works on streams
 
-**Custom matchups** (menu item 16). Pick an operation, toggle contenders, choose the input shape (random, sorted, reversed, nearly sorted, few unique), and choose the sizes (quick, full, doubling, or your own list).
+**Custom matchups** (menu item 17). Pick an operation, toggle contenders, choose the input shape (random, sorted, reversed, nearly sorted, few unique), and choose the sizes (quick, full, doubling, or your own list).
 
 **How to read a report:**
 

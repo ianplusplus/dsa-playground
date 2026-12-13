@@ -57,6 +57,7 @@ int main(int argc, char **argv)
         "Union-find (disjoint sets)",
         "#Algorithms  (animated)",
         "Sorting: 10 algorithms",
+        "Selection: quickselect, median of medians, top-k heap",
         "Searching: linear vs binary vs interpolation",
         "Graphs: BFS, DFS, Dijkstra, MST, topological sort",
         "Grid pathfinding: BFS vs DFS vs Dijkstra vs A*",
@@ -69,7 +70,7 @@ int main(int argc, char **argv)
     static void (*const actions[])(void) = {
         demo_dynarray, demo_linked_list, demo_stack, demo_deque, demo_hash_table,
         demo_heap, demo_bst, demo_avl, demo_trie, demo_union_find,
-        demo_sorting, demo_searching, demo_graphs, demo_pathfinding,
+        demo_sorting, demo_selection, demo_searching, demo_graphs, demo_pathfinding,
         bench_presets_menu, bench_custom_menu,
         demo_code_map,
     };

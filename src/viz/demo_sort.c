@@ -65,6 +65,7 @@ static void on_event(SortCtx *c, SortEvent ev, size_t i, size_t j)
 {
     Anim *an = c->user;
     if (ev == SORT_EV_FINAL) { if (i < BARS) an->final[i] = 1; return; }
+    if (ev == SORT_EV_RANGE) return;                 /* only used by selection */
     if (g_anim_delay_ms == 0) return;
     draw_bars(an, c, ev, i, j, 0);
     ui_sleep_ms(g_anim_delay_ms);
