@@ -1,0 +1,14 @@
+# Build output (from make / make debug)
+build/
+build-debug/
+dsa
+dsa-debug
+*.o
+*.d
+
+# macOS debug symbols and Finder files
+*.dSYM/
+.DS_Store
+
+# Benchmark results (appended on every run, and machine-specific)
+bench_results.csv
